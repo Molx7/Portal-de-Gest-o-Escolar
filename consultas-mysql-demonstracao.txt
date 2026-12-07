@@ -1,0 +1,157 @@
+
+
+
+RESUMO DOS USUARIOS POR PERFIL
+---------------------------------
+
+SELECT
+    perfil,
+    COUNT(*) AS total_usuarios
+FROM usuarios
+WHERE ativo = TRUE
+GROUP BY perfil
+ORDER BY perfil;
+
+
+PROFESSORES E SEUS SETORES
+-----------------------------
+
+SELECT
+    u.nome AS professor,
+    p.matricula,
+    GROUP_CONCAT(s.nome ORDER BY s.nome SEPARATOR ', ') AS setores
+FROM professores p
+JOIN usuarios u ON u.id = p.usuario_id
+LEFT JOIN professor_setor ps ON ps.professor_id = p.id
+LEFT JOIN setores s ON s.id = ps.setor_id
+GROUP BY p.id, u.nome, p.matricula
+ORDER BY u.nome;
+
+Esta consulta demonstra os relacionamentos entre professores, usuarios e setores.
+
+
+AVISOS PUBLICADOS E QUANTIDADE DE LEITURAS
+---------------------------------------------
+
+SELECT
+    a.id,
+    a.titulo,
+    u.nome AS publicado_por,
+    a.data_publicacao,
+    COUNT(DISTINCT av.professor_id) AS professores_que_leram
+FROM avisos a
+JOIN usuarios u ON u.id = a.criado_por_usuario_id
+LEFT JOIN avisos_visualizacoes av ON av.aviso_id = a.id
+WHERE a.ativo = TRUE
+GROUP BY a.id, a.titulo, u.nome, a.data_publicacao
+ORDER BY a.data_publicacao DESC;
+
+
+DESTINATARIOS E ENTREGAS DE SOLICITACOES DE RELATORIO
+--------------------------------------------------------
+
+SELECT
+    sr.titulo AS solicitacao,
+    prof.nome AS professor,
+    sr.prazo_final,
+    r.titulo AS relatorio_enviado,
+    r.data_envio,
+    r.status AS status_entrega
+FROM solicitacoes_relatorios sr
+JOIN solicitacao_relatorio_professores srp
+    ON srp.solicitacao_id = sr.id
+JOIN professores p ON p.id = srp.professor_id
+JOIN usuarios prof ON prof.id = p.usuario_id
+LEFT JOIN relatorios r
+    ON r.solicitacao_id = sr.id
+    AND r.professor_id = p.id
+WHERE sr.ativo = TRUE
+ORDER BY sr.prazo_final, sr.titulo, prof.nome;
+
+O LEFT JOIN tambem mostra destinatarios que ainda nao enviaram relatorio.
+
+
+SITUACAO DAS SOLICITACOES DE RELATORIO
+-----------------------------------------
+
+SELECT
+    sr.titulo,
+    sr.prazo_final,
+    COUNT(DISTINCT srp.professor_id) AS professores_destinatarios,
+    COUNT(DISTINCT r.professor_id) AS professores_que_entregaram,
+    COUNT(DISTINCT srp.professor_id) - COUNT(DISTINCT r.professor_id)
+        AS entregas_pendentes
+FROM solicitacoes_relatorios sr
+LEFT JOIN solicitacao_relatorio_professores srp
+    ON srp.solicitacao_id = sr.id
+LEFT JOIN relatorios r
+    ON r.solicitacao_id = sr.id
+    AND r.professor_id = srp.professor_id
+WHERE sr.ativo = TRUE
+GROUP BY sr.id, sr.titulo, sr.prazo_final
+ORDER BY sr.prazo_final;
+
+
+MANUAIS DISPONIVEIS POR SETOR
+--------------------------------
+
+SELECT
+    s.nome AS setor,
+    m.titulo AS manual,
+    m.categoria,
+    m.data_criacao
+FROM manual_setores ms
+JOIN setores s ON s.id = ms.setor_id
+JOIN manuais m ON m.id = ms.manual_id
+WHERE s.ativo = TRUE
+  AND m.ativo = TRUE
+ORDER BY s.nome, m.titulo;
+
+
+QUANTIDADE DE SOLICITACOES DE ATESTADO POR STATUS
+----------------------------------------------------
+
+SELECT
+    status,
+    COUNT(*) AS total
+FROM atestados
+GROUP BY status
+ORDER BY status;
+
+Esta consulta mostra apenas totais e nao exibe dados medicos pessoais.
+
+
+QUANTIDADE DE SOLICITACOES DE FOLGA POR STATUS
+--------------------------------------------------
+
+SELECT
+    status,
+    COUNT(*) AS total
+FROM solicitacoes_folgas
+GROUP BY status
+ORDER BY status;
+
+
+NOTIFICACOES POR USUARIO E ESTADO DE LEITURA
+------------------------------------------------
+
+SELECT
+    u.perfil,
+    n.lida,
+    COUNT(*) AS total_notificacoes
+FROM notificacoes n
+JOIN usuarios u ON u.id = n.usuario_id
+GROUP BY u.perfil, n.lida
+ORDER BY u.perfil, n.lida;
+
+
+DOCUMENTOS POR CATEGORIA
+----------------------------
+
+SELECT
+    categoria,
+    COUNT(*) AS total_documentos
+FROM anexos
+GROUP BY categoria
+ORDER BY categoria;
+

@@ -1,0 +1,21 @@
+1. PROBLEMA E USUÁRIO
+
+O sistema foi criado para centralizar a comunicação e as tarefas administrativas entre professores, diretora e administrador, evitando que avisos, documentos e solicitações fiquem espalhados em diferentes canais.
+
+O projeto considera três perfis de usuários: professor, diretora e administrador. As personas foram definidas com base nas necessidades previstas do sistema, sem entrevistas com usuários reais.
+
+O principal fluxo é: a diretora publica avisos ou solicita relatórios, os professores recebem e enviam os documentos, e a direção acompanha as entregas, leituras e pendências.
+
+2. ESCOPO DO MVP
+
+O MVP reúne as principais funções de comunicação e gestão escolar, como login por perfil, avisos, envio de documentos, solicitações, notificações, manuais e cadastros.
+
+Ficaram para etapas futuras recursos como controle de notas e frequência, comunicação com responsáveis, aplicativo mobile e integração com outros sistemas. A prioridade foi desenvolver as funções essenciais para o funcionamento interno da escola.
+
+3. USO CRÍTICO DA IA
+
+A IA ajudou na organização das funcionalidades, criação de telas, consultas SQL e identificação de erros durante o desenvolvimento. Porém, suas sugestões sempre precisaram ser verificadas e testadas.
+
+Um exemplo foi o erro de login. Inicialmente, parecia ser um problema de e-mail ou senha, mas os testes da API mostraram que o login funcionava e que senhas incorretas retornavam HTTP 401. Com isso, a tela foi ajustada para diferenciar erros de credenciais de falhas de conexão.
+
+Essa experiência mostrou que não basta confiar nas respostas da IA: é necessário testar, analisar e confirmar se as soluções realmente funcionam.
